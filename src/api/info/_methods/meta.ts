@@ -49,6 +49,16 @@ export type MetaResponse = {
     growthMode?: "enabled";
     /** Timestamp of the last growth mode change. */
     lastGrowthModeChangeTime?: string;
+    /**
+     * Fee scale applied to deployer fees (HIP-3 assets only).
+     * @pattern ^[0-9]+(\.[0-9]+)?$
+     */
+    deployerFeeScale?: string;
+    /**
+     * ISO 8601 timestamp (without timezone) of the last deployer fee scale change.
+     * @pattern ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?$
+     */
+    lastFeeScaleChangeTime?: string;
   }[];
   /** Margin requirement tables for different leverage tiers. */
   marginTables: [

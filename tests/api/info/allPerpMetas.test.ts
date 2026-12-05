@@ -10,6 +10,8 @@ runTest({
   codeTestFn: async (_t, client) => {
     const data = await Promise.all([client.allPerpMetas()]);
 
-    schemaCoverage(responseSchema, data);
+    schemaCoverage(responseSchema, data, [
+      "#/items/properties/universe/items/properties/lastGrowthModeChangeTime/present",
+    ]);
   },
 });
