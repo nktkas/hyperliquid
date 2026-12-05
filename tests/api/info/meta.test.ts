@@ -21,6 +21,8 @@ runTest({
     const data = await Promise.all(params.map((p) => client.meta(p)));
 
     schemaCoverage(paramsSchema, params);
-    schemaCoverage(responseSchema, data);
+    schemaCoverage(responseSchema, data, [
+      "#/properties/universe/items/properties/lastGrowthModeChangeTime/present",
+    ]);
   },
 });

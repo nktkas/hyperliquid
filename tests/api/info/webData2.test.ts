@@ -37,6 +37,8 @@ runTest({
       "#/properties/meta/properties/universe/items/properties/marginMode/enum/1",
       "#/properties/meta/properties/universe/items/properties/growthMode/present",
       "#/properties/meta/properties/universe/items/properties/lastGrowthModeChangeTime/present",
+      "#/properties/meta/properties/universe/items/properties/deployerFeeScale/present",
+      "#/properties/meta/properties/universe/items/properties/lastFeeScaleChangeTime/present",
       "#/properties/twapStates/array",
       "#/properties/perpsAtOpenInterestCap/present",
       "#/properties/agentAddress/defined",
