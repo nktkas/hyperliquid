@@ -4,3 +4,4 @@
  */
 
 export type { SubscriptionConfig, SubscriptionOptions } from "./_config.ts";
+export { decompress } from "./_decompress.ts";
