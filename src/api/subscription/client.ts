@@ -37,6 +37,7 @@ import {
   type ClearinghouseStateParameters,
 } from "./_methods/clearinghouseState.ts";
 import { fastAssetCtxs, type FastAssetCtxsEvent } from "./_methods/fastAssetCtxs.ts";
+import { l2, type L2Event, type L2Parameters } from "./_methods/l2.ts";
 import { l2Book, type L2BookEvent, type L2BookParameters } from "./_methods/l2Book.ts";
 import { notification, type NotificationEvent, type NotificationParameters } from "./_methods/notification.ts";
 import { openOrders, type OpenOrdersEvent, type OpenOrdersParameters } from "./_methods/openOrders.ts";
@@ -484,6 +485,39 @@ export class SubscriptionClient<C extends SubscriptionConfig = SubscriptionConfi
     options?: SubscriptionOptions,
   ): Promise<ISubscription> {
     return fastAssetCtxs(this.config_, listener, options);
+  }
+
+  /**
+   * Subscribe to incremental L2 order book updates (snapshot, then diffs) for a specific asset.
+   *
+   * @param params Parameters specific to the API subscription.
+   * @param listener A callback function to be called when the event is received.
+   * @param options Options to control the subscription lifecycle.
+   * @return A request-promise that resolves with a {@link ISubscription} object to manage the subscription lifecycle.
+   *
+   * @throws {ValidationError} When the request parameters fail validation (before sending).
+   * @throws {TransportError} When the transport layer throws an error.
+   *
+   * @example
+   * ```ts
+   * import * as hl from "@nktkas/hyperliquid";
+   *
+   * const transport = new hl.WebSocketTransport();
+   * const client = new hl.SubscriptionClient({ transport });
+   *
+   * const sub = await client.l2({ c: "ETH" }, (data) => {
+   *   console.log(data);
+   * });
+   * ```
+   *
+   * @see https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/websocket/subscriptions
+   */
+  l2(
+    params: L2Parameters,
+    listener: (data: L2Event) => void,
+    options?: SubscriptionOptions,
+  ): Promise<ISubscription> {
+    return l2(this.config_, params, listener, options);
   }
 
   /**
@@ -1079,6 +1113,7 @@ export type {
   ClearinghouseStateParameters as ClearinghouseStateWsParameters,
 } from "./_methods/clearinghouseState.ts";
 export type { FastAssetCtxsEvent as FastAssetCtxsWsEvent } from "./_methods/fastAssetCtxs.ts";
+export type { L2Event as L2WsEvent, L2Parameters as L2WsParameters } from "./_methods/l2.ts";
 export type { L2BookEvent as L2BookWsEvent, L2BookParameters as L2BookWsParameters } from "./_methods/l2Book.ts";
 export type {
   NotificationEvent as NotificationWsEvent,

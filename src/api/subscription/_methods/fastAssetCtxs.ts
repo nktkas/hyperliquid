@@ -44,7 +44,7 @@ export type FastAssetCtxsEvent = {
 
 import { parse } from "../../../_base.ts";
 import type { ISubscription } from "../../../transport/mod.ts";
-import type { SubscriptionConfig, SubscriptionOptions } from "./_base/mod.ts";
+import { decompress, type SubscriptionConfig, type SubscriptionOptions } from "./_base/mod.ts";
 
 /**
  * Subscribe to mark and mid prices for all assets.
@@ -82,33 +82,6 @@ export function fastAssetCtxs(
   // Decompress sequentially so events reach the listener in arrival order.
   let queue = Promise.resolve();
   return config.transport.subscribe<string>(payload.type, payload, (e) => {
-    queue = queue.then(async () => listener(await decompress(e.detail)));
+    queue = queue.then(async () => listener(await decompress<FastAssetCtxsEvent>(e.detail)));
   }, options);
-}
-
-/** Decode a base64 + raw DEFLATE (RFC 1951) payload into a {@linkcode FastAssetCtxsEvent}. */
-async function decompress(data: string): Promise<FastAssetCtxsEvent> {
-  const bytes = Uint8Array.from(atob(data), (c) => c.charCodeAt(0));
-
-  const stream = new DecompressionStream("deflate-raw");
-  const writer = stream.writable.getWriter();
-  // Do not await write/close before draining: backpressure on multi-chunk output would deadlock.
-  writer.write(bytes);
-  writer.close();
-
-  const reader = stream.readable.getReader();
-  const chunks: Uint8Array[] = [];
-  let result = await reader.read();
-  while (!result.done) {
-    chunks.push(result.value);
-    result = await reader.read();
-  }
-
-  const merged = new Uint8Array(chunks.reduce((total, chunk) => total + chunk.length, 0));
-  let offset = 0;
-  for (const chunk of chunks) {
-    merged.set(chunk, offset);
-    offset += chunk.length;
-  }
-  return JSON.parse(new TextDecoder().decode(merged));
 }

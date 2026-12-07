@@ -37,8 +37,8 @@ deno add jsr:@nktkas/hyperliquid
 npm i @nktkas/hyperliquid
 ```
 
-The `fastAssetCtxs` subscription additionally needs `DecompressionStream`, Web Streams, and `TextDecoder`, none of which
-Hermes provides:
+The `fastAssetCtxs` and `l2` subscriptions additionally need `DecompressionStream`, Web Streams, and `TextDecoder`, none
+of which Hermes provides:
 
 ```sh
 npm i text-encoding-polyfill web-streams-polyfill compression-streams-polyfill
