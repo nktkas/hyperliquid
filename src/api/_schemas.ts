@@ -59,8 +59,8 @@ export const UnsignedInteger = /* @__PURE__ */ (() => {
 export type UnsignedInteger = v.InferOutput<typeof UnsignedInteger>;
 
 /**
- * Normalize a decimal string: drop redundant leading and trailing zeros and collapse negative zero.
- * A string that is not a well-formed decimal is returned unchanged.
+ * Normalize a decimal string: expand exponential notation, drop redundant leading and trailing zeros and collapse
+ * negative zero. A string that is not a well-formed decimal is returned unchanged.
  *
  * @example
  * ```ts ignore
@@ -68,10 +68,12 @@ export type UnsignedInteger = v.InferOutput<typeof UnsignedInteger>;
  * normalizeDecimalString("1.2000"); // => "1.2"
  * normalizeDecimalString(".5");     // => "0.5"
  * normalizeDecimalString("-0.0");   // => "0"
+ * normalizeDecimalString("1e-7");   // => "0.0000001" (`String(0.0000001)`)
  * normalizeDecimalString("1.0.0");  // => "1.0.0" (not a decimal — unchanged)
  * ```
  */
 function normalizeDecimalString(value: string): string {
+  value = expandExponent(value);
   const match = value.match(/^(-?)([0-9]*)(?:\.([0-9]*))?$/);
   if (!match) return value;
   const [, sign, intRaw, fracRaw = ""] = match;
@@ -85,6 +87,41 @@ function normalizeDecimalString(value: string): string {
 
   const body = frac === "" ? int : `${int}.${frac}`;
   return sign === "-" && body !== "0" ? `-${body}` : body;
+}
+
+/**
+ * Largest exponent magnitude `Number#toString` can produce (`String(5e-324)` is `"5e-324"`).
+ * Larger exponents are left unexpanded, so the value fails validation instead of allocating a huge string.
+ */
+const MAX_EXPONENT = 324;
+
+/**
+ * Rewrite exponential notation into plain digits. `Number#toString` uses it for numbers below `1e-6` and from `1e21`,
+ * so `String(0.0000001)` is `"1e-7"`. Any other string is returned unchanged.
+ *
+ * @example
+ * ```ts ignore
+ * expandExponent("1e-7");    // => "0.0000001"
+ * expandExponent("1.5e+21"); // => "1500000000000000000000"
+ * expandExponent("123.45");  // => "123.45" (unchanged)
+ * ```
+ */
+function expandExponent(value: string): string {
+  const match = value.match(/^(-?)([0-9]+)(?:\.([0-9]+))?[eE]([+-]?[0-9]+)$/);
+  if (!match) return value;
+  const [, sign, int, frac = "", expRaw] = match;
+
+  const exp = Number(expRaw);
+  if (Math.abs(exp) > MAX_EXPONENT) return value;
+
+  const digits = int + frac;
+  const point = int.length + exp; // index of the decimal point within `digits`
+  const body = point <= 0
+    ? `0.${"0".repeat(-point)}${digits}`
+    : point >= digits.length
+    ? digits + "0".repeat(point - digits.length)
+    : `${digits.slice(0, point)}.${digits.slice(point)}`;
+  return sign + body;
 }
 
 // ============================================================
