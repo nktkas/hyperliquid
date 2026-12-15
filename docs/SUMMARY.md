@@ -13,6 +13,7 @@
 - [Agent wallets and vaults](guides/agent-wallets-and-vaults.md)
 - [Browser wallets](guides/browser-wallets.md)
 - [Tree-shaking](guides/tree-shaking.md)
+- [Combine a candle snapshot with live updates](guides/candles.md)
 
 ## API Reference
 
